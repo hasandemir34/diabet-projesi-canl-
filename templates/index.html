@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Diyabet Tahmin Uygulaması</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #0f172a, #1d4ed8);
+            color: #0f172a;
+        }
+
+        .card {
+            background: #f9fafb;
+            border-radius: 18px;
+            box-shadow:
+                0 20px 45px rgba(15, 23, 42, 0.45),
+                0 0 0 1px rgba(148, 163, 184, 0.3);
+            max-width: 980px;
+            width: 100%;
+            padding: 28px 30px 30px;
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2.5fr);
+            gap: 28px;
+        }
+
+        @media (max-width: 900px) {
+            .card {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 22px 20px 24px;
+            }
+        }
+
+        .card-header {
+            margin-bottom: 18px;
+        }
+
+        .title {
+            font-size: 1.65rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            font-size: 0.92rem;
+            color: #6b7280;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(37, 99, 235, 0.08);
+            color: #1d4ed8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 999px;
+            background: #22c55e;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px 14px;
+        }
+
+        @media (max-width: 640px) {
+            form {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        .label-hint {
+            font-size: 0.74rem;
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        input {
+            border-radius: 11px;
+            border: 1px solid #d1d5db;
+            padding: 9px 11px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+            background: #f9fafb;
+        }
+
+        input:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.2), 0 0 0 6px rgba(37, 99, 235, 0.14);
+            background: #ffffff;
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+            font-size: 0.8rem;
+        }
+
+        .actions {
+            margin-top: 8px;
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            border: none;
+            border-radius: 999px;
+            padding: 9px 18px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.08s ease-out, box-shadow 0.12s ease, background 0.12s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: #f9fafb;
+            box-shadow: 0 16px 35px rgba(37, 99, 235, 0.45);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 42px rgba(37, 99, 235, 0.52);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(15, 23, 42, 0.03);
+            color: #4b5563;
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(15, 23, 42, 0.06);
+        }
+
+        .btn-icon {
+            font-size: 1rem;
+        }
+
+        .right-panel {
+            border-radius: 16px;
+            background: radial-gradient(circle at top left, rgba(96, 165, 250, 0.18), transparent 55%),
+                        radial-gradient(circle at bottom right, rgba(45, 212, 191, 0.3), transparent 55%),
+                        #020617;
+            color: #e5e7eb;
+            padding: 20px 18px 18px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .right-panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 0 0, rgba(248, 250, 252, 0.12), transparent 55%);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .right-inner {
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #9ca3af;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .result-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 4px;
+        }
+
+        .result-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.77rem;
+            font-weight: 600;
+        }
+
+        .status-positive {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fecaca;
+        }
+
+        .status-negative {
+            background: rgba(34, 197, 94, 0.22);
+            color: #bbf7d0;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: currentColor;
+        }
+
+        .result-description {
+            font-size: 0.8rem;
+            margin-top: 10px;
+            color: #d1d5db;
+        }
+
+        .result-extra {
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.4);
+            font-size: 0.78rem;
+            color: #9ca3af;
+        }
+
+        .pill-row {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            font-size: 0.73rem;
+            color: #e5e7eb;
+            backdrop-filter: blur(10px);
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        .small-label {
+            font-size: 0.74rem;
+            color: #94a3b8;
+            margin-right: auto;
+        }
+
+        .error-text {
+            margin-top: 8px;
+            font-size: 0.78rem;
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div>
+        <div class="card-header">
+            <div class="badge">
+                <span class="badge-dot"></span>
+                <span>Akıllı Tahmin</span>
+            </div>
+            <h1 class="title">Diyabet Risk Tahmini</h1>
+            <p class="subtitle">
+                Aşağıdaki alanları doldurarak, modelinizin diyabet pozitif / negatif tahminini hemen görebilirsiniz.
+            </p>
+        </div>
+
+        <form id="predict-form">
+            <div class="form-group">
+                <label for="Pregnancies">
+                    Gebelik Sayısı
+                    <span class="label-hint">(Pregnancies)</span>
+                </label>
+                <input id="Pregnancies" name="Pregnancies" type="number" min="0" step="1"
+                       placeholder="Örn: 2" required>
+            </div>
+
+            <div class="form-group">
+                <label for="Glucose">
+                    Glikoz
+                    <span class="label-hint">(Glucose, mg/dL)</span>
+                </label>
+                <input id="Glucose" name="Glucose" type="number" min="0" step="1"
+                       placeholder="Örn: 120" required>
+            </div>
+
+            <div class="form-group">
+                <label for="BloodPressure">
+                    Kan Basıncı
+                    <span class="label-hint">(BloodPressure, mmHg)</span>
+                </label>
+                <input id="BloodPressure" name="BloodPressure" type="number" min="0" step="1"
+                       placeholder="Örn: 70" required>
+            </div>
+
+            <div class="form-group">
+                <label for="SkinThickness">
+                    Cilt Kalınlığı
+                    <span class="label-hint">(SkinThickness, mm)</span>
+                </label>
+                <input id="SkinThickness" name="SkinThickness" type="number" min="0" step="1"
+                       placeholder="Örn: 20" required>
+            </div>
+
+            <div class="form-group">
+                <label for="Insulin">
+                    İnsülin
+                    <span class="label-hint">(Insulin, µU/mL)</span>
+                </label>
+                <input id="Insulin" name="Insulin" type="number" min="0" step="1"
+                       placeholder="Örn: 80" required>
+            </div>
+
+            <div class="form-group">
+                <label for="BMI">
+                    Vücut Kitle İndeksi
+                    <span class="label-hint">(BMI)</span>
+                </label>
+                <input id="BMI" name="BMI" type="number" min="0" step="0.1"
+                       placeholder="Örn: 28.5" required>
+            </div>
+
+            <div class="form-group">
+                <label for="DiabetesPedigreeFunction">
+                    Aile Öyküsü Skoru
+                    <span class="label-hint">(DiabetesPedigreeFunction)</span>
+                </label>
+                <input id="DiabetesPedigreeFunction" name="DiabetesPedigreeFunction" type="number" min="0" step="0.01"
+                       placeholder="Örn: 0.47" required>
+            </div>
+
+            <div class="form-group">
+                <label for="Age">
+                    Yaş
+                    <span class="label-hint">(Age)</span>
+                </label>
+                <input id="Age" name="Age" type="number" min="0" step="1"
+                       placeholder="Örn: 45" required>
+            </div>
+
+            <div class="actions">
+                <button type="button" class="btn-secondary" id="reset-btn">
+                    <span class="btn-icon">↺</span>
+                    Sıfırla
+                </button>
+                <button type="submit" class="btn-primary">
+                    <span class="btn-icon">⚡</span>
+                    Tahmin Yap
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="right-panel">
+        <div class="right-inner">
+            <div class="small-label">Model Çıktısı</div>
+            <div class="result-label">Son Tahmin</div>
+            <div id="result-value" class="result-value">
+                Henüz bir tahmin yapılmadı
+            </div>
+            <div id="result-status" class="result-status" style="display: none;">
+                <span class="status-dot"></span>
+                <span id="result-status-text"></span>
+            </div>
+
+            <p id="result-description" class="result-description">
+                Formu doldurup “Tahmin Yap” butonuna tıkladığınızda, FastAPI üzerinde çalışan diyabet modeli sonucu burada gösterilecektir.
+            </p>
+
+            <div class="result-extra">
+                <div class="small-label">Not</div>
+                Bu sayfadaki sonuç yalnızca eğitim amaçlıdır ve tıbbi tanı yerine geçmez.
+                Tanı ve tedavi için mutlaka bir sağlık profesyoneline danışın.
+
+                <div class="pill-row">
+                    <div class="pill">FastAPI · Pydantic</div>
+                    <div class="pill">Skaler + Model</div>
+                    <div class="pill">Diabetes Dataset</div>
+                </div>
+            </div>
+
+            <div id="error-text" class="error-text" style="display: none;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("predict-form");
+    const resetBtn = document.getElementById("reset-btn");
+    const resultValue = document.getElementById("result-value");
+    const resultStatus = document.getElementById("result-status");
+    const resultStatusText = document.getElementById("result-status-text");
+    const resultDescription = document.getElementById("result-description");
+    const errorText = document.getElementById("error-text");
+
+    async function sendPrediction(payload) {
+        const response = await fetch("/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
+        if (!response.ok) {
+            throw new Error("Sunucudan geçerli bir yanıt alınamadı.");
+        }
+        return response.json();
+    }
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        errorText.style.display = "none";
+        errorText.textContent = "";
+
+        const formData = new FormData(form);
+        const payload = {
+            Pregnancies: Number(formData.get("Pregnancies")),
+            Glucose: Number(formData.get("Glucose")),
+            BloodPressure: Number(formData.get("BloodPressure")),
+            SkinThickness: Number(formData.get("SkinThickness")),
+            Insulin: Number(formData.get("Insulin")),
+            BMI: Number(formData.get("BMI")),
+            DiabetesPedigreeFunction: Number(formData.get("DiabetesPedigreeFunction")),
+            Age: Number(formData.get("Age"))
+        };
+
+        resultValue.textContent = "Hesaplanıyor...";
+        resultStatus.style.display = "none";
+
+        try {
+            const data = await sendPrediction(payload);
+            const label = data.result || "";
+            const code = data.prediction_code;
+
+            resultValue.textContent = label;
+            resultStatus.style.display = "inline-flex";
+
+            if (code === 1) {
+                resultStatus.classList.remove("status-negative");
+                resultStatus.classList.add("status-positive");
+                resultStatusText.textContent = "Pozitif Risk";
+                resultDescription.textContent = "Model, bu parametrelerle diyabet riskinin pozitif olabileceğini öngörüyor. Lütfen bir hekim görüşü alın.";
+            } else {
+                resultStatus.classList.remove("status-positive");
+                resultStatus.classList.add("status-negative");
+                resultStatusText.textContent = "Düşük Risk";
+                resultDescription.textContent = "Model, bu parametrelerle diyabet riskinin düşük olduğunu tahmin ediyor. Yine de düzenli kontrolleri ihmal etmeyin.";
+            }
+        } catch (err) {
+            console.error(err);
+            resultValue.textContent = "Tahmin yapılamadı";
+            resultStatus.style.display = "none";
+            resultDescription.textContent = "Bir hata oluştu. Lütfen daha sonra tekrar deneyin.";
+            errorText.style.display = "block";
+            errorText.textContent = err.message || "Bilinmeyen bir hata oluştu.";
+        }
+    });
+
+    resetBtn.addEventListener("click", () => {
+        form.reset();
+        resultValue.textContent = "Henüz bir tahmin yapılmadı";
+        resultStatus.style.display = "none";
+        resultDescription.textContent = "Formu doldurup “Tahmin Yap” butonuna tıkladığınızda, FastAPI üzerinde çalışan diyabet modeli sonucu burada gösterilecektir.";
+        errorText.style.display = "none";
+        errorText.textContent = "";
+    });
+</script>
+</body>
+</html>
+
